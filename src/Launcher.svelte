@@ -25,6 +25,14 @@ let selected = $state(0);
 let panel: HTMLElement;
 const options = ["start", "language", "changes", "license"] as const;
 
+function drawEdition(canvas: HTMLCanvasElement) {
+	const logo = new Image();
+	logo.onload = () => {
+		canvas.getContext("2d")?.drawImage(logo, 0, 0, canvas.width, canvas.height);
+	};
+	logo.src = "/web-edition.svg";
+}
+
 async function open(next: Page) {
 	const previous = page;
 	page = next;
@@ -82,12 +90,13 @@ function key(event: KeyboardEvent) {
 	{#if page === "home" || page === "language"}
 		<div class="title">
 			<h1><img src="/title.png" alt="Tyrian 2000" draggable="false"></h1>
-			<img
+			<canvas
 				class="edition"
-				src="/web-edition.svg"
-				alt="Web Edition"
-				draggable="false"
-			>
+				aria-label="Web Edition"
+				width="150"
+				height="18"
+				use:drawEdition
+			></canvas>
 			<nav aria-label={page === "home" ? "Tyrian 2000" : ui.language}>
 				{#if page === "home"}
 					{#each options as id, i}
@@ -103,7 +112,7 @@ function key(event: KeyboardEvent) {
 							<PixelText
 								text={id === "start" && busy ? ui.loading : ui[id]}
 								menu
-								active={selected === i}
+								highlight={selected === i}
 							/>
 						</button>
 					{/each}
@@ -122,7 +131,7 @@ function key(event: KeyboardEvent) {
 							<PixelText
 								text={id === "back" ? ui.back : languages[id].name}
 								menu
-								active={selected === i}
+								highlight={selected === i}
 							/>
 						</button>
 					{/each}
@@ -134,19 +143,19 @@ function key(event: KeyboardEvent) {
 		</div>
 	{:else}
 		<article>
-			<h1><PixelText text={ui[page]} /></h1>
+			<h1><PixelText text={ui[page]} highlight /></h1>
 			<img class="ship" src="/ship.png" alt="" draggable="false">
 			<div class="details">
 				{#if page === "changes"}
 					{#each ui.sections as [heading, description]}
 						<section>
-							<h2><PixelText text={heading} /></h2>
+							<h2><PixelText text={heading} highlight /></h2>
 							<p><PixelText text={description} /></p>
 						</section>
 					{/each}
 				{:else}
 					<section>
-						<h2><PixelText text="OpenTyrian2000" /></h2>
+						<h2><PixelText text="OpenTyrian2000" highlight /></h2>
 						<p>
 							<PixelText
 								text="© 2007–2013, 2015, 2022 The OpenTyrian Development Team"
@@ -164,7 +173,7 @@ function key(event: KeyboardEvent) {
 						>
 					</section>
 					<section>
-						<h2><PixelText text="Tyrian 2000" /></h2>
+						<h2><PixelText text="Tyrian 2000" highlight /></h2>
 						<p>
 							<PixelText
 								text="© 1999 Eclipse Software / Stealth Productions, Inc."
@@ -214,7 +223,8 @@ p {
 	position: absolute;
 	inset: 0;
 }
-img {
+img,
+.edition {
 	display: block;
 	image-rendering: pixelated;
 	user-select: none;
@@ -228,7 +238,6 @@ h1 img {
 	width: 22%;
 	left: 39%;
 	bottom: 2%;
-	image-rendering: auto;
 	filter: drop-shadow(0 2px 2px black);
 }
 nav {

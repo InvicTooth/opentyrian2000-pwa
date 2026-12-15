@@ -5,11 +5,11 @@ import { raster, referenceSize } from "./menu";
 let {
 	text,
 	menu = false,
-	active = false,
+	highlight = false,
 }: {
 	text: string;
 	menu?: boolean;
-	active?: boolean;
+	highlight?: boolean;
 } = $props();
 let ready = $state(false);
 onMount(async () => {
@@ -22,16 +22,18 @@ onMount(async () => {
 });
 
 function draw(node: HTMLCanvasElement, word: string) {
-	const glyphs = raster(word, menu ? 1 : 2);
+	const glyphs = menu ? raster(word, 1) : raster(word, 2, "baseline");
 	node.width = glyphs.width;
 	node.height = glyphs.height;
 	const ctx = node.getContext("2d");
 	if (!ctx) return;
 	const rgb = menu
-		? active
+		? highlight
 			? [255, 255, 212]
 			: [242, 190, 106]
-		: [68, 255, 115];
+		: highlight
+			? [190, 255, 210]
+			: [68, 255, 115];
 	const image = ctx.createImageData(node.width, node.height);
 	for (let i = 0; i < glyphs.data.length; i += 4) {
 		const alpha = glyphs.data[i + 3];
@@ -46,7 +48,7 @@ function draw(node: HTMLCanvasElement, word: string) {
 </script>
 
 {#if ready}
-	{#key active}
+	{#key highlight}
 		{#each menu ? [text] : text.split(" ") as word, i}
 			{#if i > 0}
 				{" "}

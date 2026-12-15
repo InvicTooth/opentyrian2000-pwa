@@ -7,8 +7,12 @@ const height = 200 * scale;
 const sizes = [17, 12, 8];
 export const referenceSize = 15 * 2;
 const cache = new Map<string, ImageData>();
-export function raster(label: string, font: number) {
-	const key = `${font}:${label}`;
+export function raster(
+	label: string,
+	font: number,
+	align: "center" | "baseline" = "center",
+) {
+	const key = `${font}:${align}:${label}`;
 	const cached = cache.get(key);
 	if (cached) return cached;
 	const canvas = document.createElement("canvas");
@@ -18,7 +22,11 @@ export function raster(label: string, font: number) {
 	const ctx = canvas.getContext("2d");
 	if (!ctx) throw Error("Canvas unavailable");
 	ctx.font = `700 ${referenceSize}px D2Koding`;
-	const metrics = ctx.measureText(label.replaceAll("~", ""));
+	// Wrapped launcher text is drawn one word at a time. Use the same ascent
+	// and descent for every word, including lowercase-only words.
+	const metrics = ctx.measureText(
+		align === "baseline" ? "Ag한" : label.replaceAll("~", ""),
+	);
 	const baseline = Math.round(
 		(referenceSize +
 			metrics.actualBoundingBoxAscent -
