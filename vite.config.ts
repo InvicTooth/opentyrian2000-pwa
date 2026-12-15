@@ -4,7 +4,7 @@ import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
 	build: {
-		rollupOptions: {
+		rolldownOptions: {
 			input: ["index.html", "gallery.html", "src/gallery/frame.html"],
 		},
 	},
