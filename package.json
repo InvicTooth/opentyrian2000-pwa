@@ -1,0 +1,24 @@
+{
+	"name": "opentyrian2000-pwa",
+	"license": "GPL-2.0-or-later",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "mise run prepare && vite",
+		"build": "mise run prepare && vite build",
+		"preview": "vite preview",
+		"check": "mise run check"
+	},
+	"dependencies": {
+		"svelte": "^5"
+	},
+	"devDependencies": {
+		"@sveltejs/vite-plugin-svelte": "^6",
+		"vite": "^7",
+		"svelte-check": "^4",
+		"typescript": "^5",
+		"@types/node": "^24",
+		"playwright-core": "^1.56",
+		"vite-plugin-pwa": "^1.1"
+	}
+}

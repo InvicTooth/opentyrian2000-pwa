@@ -1,0 +1,127 @@
+* {
+	box-sizing: border-box;
+}
+body {
+	background: #050507;
+	color: #fff5dd;
+	font:
+		16px system-ui,
+		sans-serif;
+}
+@font-face {
+	font-family: D2Koding;
+	src: url("/fonts/D2KodingLigatureNerdFontPropo-Bold.woff2");
+	font-weight: 700;
+}
+button {
+	font: inherit;
+	font-weight: 650;
+	color: inherit;
+	border: 1px solid #566080;
+	border-radius: 8px;
+	cursor: pointer;
+}
+button:active {
+	transform: translateY(2px);
+}
+.screen:not([hidden]) {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	position: fixed;
+	inset: 0;
+	overflow: hidden;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	overscroll-behavior: none;
+}
+
+.display {
+	position: relative;
+	width: min(100vw, 133.33dvh);
+	aspect-ratio: 4 / 3;
+	image-rendering: pixelated;
+	background: black;
+}
+
+.pad {
+	display: none;
+}
+@media (pointer: coarse), (max-width: 700px) {
+	.pad {
+		display: grid;
+		position: absolute;
+		bottom: 12px;
+		width: 96%;
+		grid-template-columns: repeat(3, min(14vw, 58px)) 1fr repeat(
+				2,
+				min(18vw, 74px)
+			);
+		gap: 4px;
+	}
+	.pad button {
+		padding: 0;
+		height: 54px;
+		background: #171e3bc9;
+	}
+	.pad button:first-child {
+		grid-column: 2;
+	}
+	.pad button:nth-child(2) {
+		grid-area: 2 / 1;
+	}
+	.pad button:nth-child(3) {
+		grid-area: 2 / 2;
+	}
+	.pad button:nth-child(4) {
+		grid-area: 2 / 3;
+	}
+	.pad button:nth-child(5) {
+		grid-area: 1 / 5;
+	}
+	.pad button:nth-child(6) {
+		grid-area: 1 / 6;
+	}
+	.pad button:nth-child(7) {
+		grid-area: 2 / 5;
+	}
+	.pad button:last-child {
+		grid-area: 2 / 6;
+		color: #70ffe1;
+	}
+	.screen:not([hidden]) {
+		padding-bottom: 138px;
+	}
+	.display {
+		width: min(100vw, calc((100dvh - 138px) * 4 / 3));
+		margin: 0;
+	}
+
+	@media (min-aspect-ratio: 8 / 5) {
+		.screen:not([hidden]) {
+			padding-bottom: 0;
+		}
+		.display {
+			width: min(133.33dvh, calc(100vw - 2 * min(25vw, 176px)));
+		}
+		.pad {
+			grid-template-columns: repeat(3, min(7vw, 48px)) 1fr repeat(
+					2,
+					min(10vw, 70px)
+				);
+		}
+	}
+}
+.display canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: auto;
+}
+.korean {
+	pointer-events: none;
+	image-rendering: auto;
+}

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+local/
+*.zip
+.DS_Store
+public/engine/
+
+# Keep local artwork, fonts and game-language packs out of the code repository.
+public/*
+locales/*
+!locales/en/
+!locales/ko/
+locales/*/*
+!locales/*/app.json
+.env*

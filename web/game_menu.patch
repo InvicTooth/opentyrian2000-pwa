@@ -1,0 +1,429 @@
+--- game_menu.c
++++ game_menu_web.c
+@@ -1,3 +1,4 @@
++// Modified 2026-12-15 for the web edition: menu pointer controls and dialog contrast.
+ /*
+  * OpenTyrian: A modern cross-platform port of Tyrian
+  * Copyright (C) 2007-2009  The OpenTyrian Development Team
+@@ -154,8 +154,45 @@
+ 	return tempL;
+ }
+ 
++// Use the same row origins for painting and hit testing, including spacer rows.
++static int menu_row_y(int row)
++{
++	int index = row - 2;
++	switch (curMenu)
++	{
++	case MENU_UPGRADE_SUB: return 40 + index * 26;
++	case MENU_KEYBOARD_CONFIG: return 38 + index * 12;
++	case MENU_LOAD_SAVE: return 38 + index * 11;
++	case MENU_DATA_CUBES: return 38 + index * 28;
++	case MENU_JOYSTICK_CONFIG: return 38 + index * 8;
++	case MENU_MOUSE_CONFIG: return 38 + index * 24;
++	case MENU_FULL_GAME: index += row == 7; break;
++	case MENU_PLAY_NEXT_LEVEL: index += row == menuChoices[curMenu]; break;
++	case MENU_2_PLAYER_ARCADE: index += (row > 3) + (row > 4); break;
++	}
++	return 38 + index * 16;
++}
++
++static int menu_hit(int x, int y)
++{
++	if (x < 160 || x >= 310 || curMenu == MENU_DATA_CUBE_SUB)
++		return 0;
++	if (curMenu == MENU_DATA_CUBES && !cubeMax)
++		return y >= 156 && y < 174 ? 2 : 0;
++
++	static const int height[MENU_MAX] = { 16, 16, 16, 16, 26, 12, 11, 28, 0, 16, 16, 16, 8, 16, 24 };
++	for (int row = 2; row <= menuChoices[curMenu]; ++row)
++	{
++		int top = menu_row_y(row) - (curMenu == MENU_UPGRADE_SUB ? 4 : 0);
++		if (y >= top && y < top + height[curMenu])
++			return row;
++	}
++	return 0;
++}
++
+ void JE_itemScreen(void)
+ {
++	int previous_x = mouse_x, previous_y = mouse_y;
+ 	bool quit = false;
+ 
+ 	if (shopSpriteSheet.data == NULL)
+@@ -805,7 +842,7 @@
+ 		/* SYN: Everything above was just drawing the screen. In the rest of it, we process
+ 		   any user input (and do a few other things) */
+ 
+-		/* SYN: Let's start by getting fresh events from SDL */
++		int hovered = 0;
+ 		service_SDL_events(true);
+ 
+ 		if (constantPlay)
+@@ -992,8 +1029,28 @@
+ 
+ 				push_joysticks_as_keyboard();
+ 				service_SDL_events(false);
+-				mouseButton = JE_mousePosition(&mouseX, &mouseY);
+-				inputDetected = newkey || mouseButton > 0;
++				JE_mousePosition(&mouseX, &mouseY);
++				// A complete click can arrive between two frames.
++				mouseButton = newmouse ? lastmouse_but : 0;
++				if (mouseButton)
++				{
++					mouseX = lastmouse_x;
++					mouseY = lastmouse_y;
++					newmouse = false;
++				}
++				bool moved = mouse_x != previous_x || mouse_y != previous_y;
++				previous_x = mouse_x;
++				previous_y = mouse_y;
++				inputDetected = newkey || mouseButton == SDL_BUTTON_LEFT || mouseButton == SDL_BUTTON_RIGHT;
++				if (!inputDetected && moved && !mouseInactive && !mousedown)
++				{
++					int row = menu_hit(mouse_x, mouse_y);
++					if (row && row != curSel[curMenu])
++					{
++						hovered = row;
++						break;
++					}
++				}
+ 
+ 				if (curMenu != MENU_LOAD_SAVE)
+ 				{
+@@ -1029,7 +1086,7 @@
+ 
+ 				if (curMenu == MENU_DATA_CUBE_SUB)
+ 				{
+-					if (mouseButton > 0 && mouseCursor != MOUSE_POINTER_NORMAL)
++					if ((mouseButton == SDL_BUTTON_LEFT || (mousedown && lastmouse_but == SDL_BUTTON_LEFT)) && mouseCursor != MOUSE_POINTER_NORMAL)
+ 					{
+ 						inputDetected = false;
+ 						if (mouseCursor == MOUSE_POINTER_UP)
+@@ -1085,19 +1142,10 @@
+ 
+ 		/* The rest of this just grabs input events, handles them, then proceeds on. */
+ 
+-		if (mouseButton > 0)
++		if (mouseButton == SDL_BUTTON_LEFT || hovered)
+ 		{
++			const bool click = mouseButton == SDL_BUTTON_LEFT;
+ 			lastDirection = 1;
+-
+-			mouseButton = JE_mousePosition(&mouseX, &mouseY);
+-
+-			if (curMenu == MENU_DATA_CUBES && cubeMax == 0)
+-			{
+-				curMenu = MENU_FULL_GAME;
+-				JE_playSampleNum(S_SPRING);
+-				newPal = 1;
+-				JE_wipeKey();
+-			}
+ 
+ 			if (curMenu == MENU_DATA_CUBE_SUB)
+ 			{
+@@ -1105,11 +1153,11 @@
+ 				{
+ 					curMenu = MENU_DATA_CUBES;
+ 					JE_playSampleNum(S_SPRING);
++					continue;
+ 				}
+ 			}
+ 
+-			if (curMenu == MENU_OPTIONS ||
+-			    curMenu == MENU_LIMITED_OPTIONS)
++			if (click && (curMenu == MENU_OPTIONS || curMenu == MENU_LIMITED_OPTIONS))
+ 			{
+ 				if ((mouseX >= (225 - 4)) && (mouseY >= 70) && (mouseY <= 82))
+ 				{
+@@ -1142,78 +1190,33 @@
+ 				JE_playSampleNum(S_CURSOR);
+ 			}
+ 
+-			if (mouseY > 20 &&
+-			    mouseX > 170 &&
+-			    mouseX < 308 &&
+-			    curMenu != MENU_DATA_CUBE_SUB)
++			int row = hovered ? hovered : menu_hit(mouseX, mouseY);
++			if (row)
+ 			{
+-				const JE_byte mouseSelectionY[MENU_MAX] = { 16, 16, 16, 16, 26, 12, 11, 28, 0, 16, 16, 16, 8, 16, 24 };
+-
+-				int selection = (mouseY - 38) / mouseSelectionY[curMenu]+2;
+-
+-				if (curMenu == MENU_2_PLAYER_ARCADE)
++				if (curMenu == MENU_UPGRADE_SUB && row != menuChoices[curMenu])
+ 				{
+-					if (selection > 5)
+-						selection--;
+-					if (selection > 3)
+-						selection--;
+-				}
+-
+-				if (curMenu == MENU_FULL_GAME)
+-				{
+-					if (selection > 7)
+-						selection = 7;
+-				}
+-
+-				// is play next level screen?
+-				if (curMenu == MENU_PLAY_NEXT_LEVEL)
+-				{
+-					if (selection == menuChoices[curMenu] + 1)
+-						selection = menuChoices[curMenu];
+-				}
+-
+-				if (selection <= menuChoices[curMenu])
+-				{
+-					if (curMenu == MENU_UPGRADE_SUB &&
+-					    selection == menuChoices[MENU_UPGRADE_SUB])
++					int category = curSel[MENU_UPGRADES];
++					int item = itemAvail[itemAvailMap[category - 2] - 1][row - 2];
++					if (JE_getCost(category, item) > player[0].cash)
+ 					{
+-						player[0].cash = JE_cashLeft();
+-						curMenu = MENU_UPGRADES;
+-						JE_playSampleNum(S_ITEM);
+-					}
+-					else
+-					{
+-						JE_playSampleNum(S_CLICK);
+-						if (curSel[curMenu] == selection)
+-						{
+-							JE_menuFunction(curSel[curMenu]);
+-						}
+-						else
+-						{
+-							if (curMenu == MENU_UPGRADE_SUB &&
+-							    JE_getCost(curSel[MENU_UPGRADES], itemAvail[itemAvailMap[curSel[MENU_UPGRADES]-2]-1][selection-2]) > player[0].cash)
+-							{
+-								JE_playSampleNum(S_CLINK);
+-							}
+-							else
+-							{
+-								if (curSel[MENU_UPGRADES] == 4)
+-									player[0].weapon_mode = 1;
+-
+-								curSel[curMenu] = selection;
+-							}
+-
+-							// in front or rear weapon upgrade screen?
+-							if (curMenu == MENU_UPGRADE_SUB &&
+-							    (curSel[MENU_UPGRADES] == 3 || curSel[MENU_UPGRADES] == 4))
+-							{
+-								player[0].items.weapon[curSel[MENU_UPGRADES]-3].power = temp_weapon_power[curSel[MENU_UPGRADE_SUB]-2];
+-							}
+-						}
++						if (click) JE_playSampleNum(S_CLINK);
++						continue;
+ 					}
++					if (category == 4 && row != curSel[curMenu])
++						player[0].weapon_mode = 1;
++					if (category == 3 || category == 4)
++						player[0].items.weapon[category - 3].power = temp_weapon_power[row - 2];
++					*playeritem_map(&player[0].items, category - 2) = item;
+ 				}
+ 
+-				wait_noinput(false, true, false);
++				if (hovered) JE_playSampleNum(S_CURSOR);
++				curSel[curMenu] = row;
++				if (click)
++				{
++					wait_noinput(false, true, false);
++					JE_menuFunction(row);
++				}
++				continue;
+ 			}
+ 
+ 			if (curMenu == MENU_UPGRADE_SUB &&
+@@ -1254,9 +1257,11 @@
+ 				}
+ 			}
+ 		}
+-		else if (newkey)
++		else if (newkey || mouseButton == SDL_BUTTON_RIGHT)
+ 		{
+-			switch (lastkey_scan)
++			bool back = mouseButton == SDL_BUTTON_RIGHT;
++			if (back) wait_noinput(false, true, false);
++			switch (back ? SDL_SCANCODE_ESCAPE : lastkey_scan)
+ 			{
+ 			case SDL_SCANCODE_SLASH:
+ 				// if in rear weapon upgrade screen
+@@ -1941,38 +1946,7 @@
+ 
+ 	for (x = 2; x <= menuChoices[curMenu]; x++)
+ 	{
+-		int tempY = 38 + (x-1) * 16;
+-
+-		if (curMenu == MENU_FULL_GAME)
+-		{
+-			if (x == 7)
+-			{
+-				tempY += 16;
+-			}
+-		}
+-
+-		if (curMenu == MENU_2_PLAYER_ARCADE)
+-		{
+-			if (x > 3)
+-			{
+-				tempY += 16;
+-			}
+-			if (x > 4)
+-			{
+-				tempY += 16;
+-			}
+-		}
+-
+-		if (!(curMenu == MENU_PLAY_NEXT_LEVEL &&
+-		      x == menuChoices[curMenu]))
+-		{
+-			tempY -= 16;
+-		}
+-
+-		if (curMenu == MENU_MOUSE_CONFIG)
+-		{
+-			tempY += (x-2) * 8;
+-		}
++		int tempY = menu_row_y(x);
+ 
+ 		str = malloc(strlen(menuInt[curMenu + 1][x-1])+2);
+ 		if (curSel[curMenu] == x)
+@@ -2378,6 +2352,28 @@
+ 	JE_textShade(VGAScreen, 10, 187, tempStr, 14, 1, DARKEN);
+ }
+ 
++static bool dialog_hit(int x, int y, bool *selected)
++{
++	if (y <= 123 || y >= 149) return false;
++	if (x > 56 && x < 142) *selected = true;
++	else if (x > 151 && x < 237) *selected = false;
++	else return false;
++	return true;
++}
++
++static bool dialog_click(bool *selected)
++{
++	newmouse = false;
++	bool done = lastmouse_but == SDL_BUTTON_LEFT && dialog_hit(lastmouse_x, lastmouse_y, selected);
++	if (lastmouse_but == SDL_BUTTON_RIGHT)
++	{
++		*selected = false;
++		done = true;
++	}
++	wait_noinput(false, true, false);
++	return done;
++}
++
+ JE_boolean JE_saveRequest(JE_byte slot, const char *savename)
+ {
+ 	bool save_selected = true, done = false;
+@@ -2385,6 +2381,7 @@
+ 	JE_clearKeyboard();
+ 	JE_wipeKey();
+ 	wait_noinput(true, true, true);
++	newmouse = false;
+ 
+ 	JE_barShade(VGAScreen, 65, 55, 255, 155);
+ 
+@@ -2412,12 +2409,12 @@
+ 			int temp_x, temp_c;
+ 
+ 			temp_x = 54 + 45 - (JE_textWidth(miscText[9], FONT_SHAPES) / 2);
+-			temp_c = save_selected ? col - 12 : -5;
++			temp_c = save_selected ? dialog_brightness(col) : -5;
+ 
+ 			JE_outTextAdjust(VGAScreen, temp_x, 128, miscText[9], 15, temp_c, FONT_SHAPES, true);
+ 
+ 			temp_x = 149 + 45 - (JE_textWidth(miscText[10], FONT_SHAPES) / 2);
+-			temp_c = !save_selected ? col - 12 : -5;
++			temp_c = !save_selected ? dialog_brightness(col) : -5;
+ 
+ 			JE_outTextAdjust(VGAScreen, temp_x, 128, miscText[10], 15, temp_c, FONT_SHAPES, true);
+ 
+@@ -2437,25 +2434,12 @@
+ 			push_joysticks_as_keyboard();
+ 			service_SDL_events(false);
+ 
+-		} while (!newkey && !mousedown);
++			if (!mouseInactive)
++				dialog_hit(mouse_x, mouse_y, &save_selected);
++		} while (!newkey && !newmouse);
+ 
+-		if (mousedown)
+-		{
+-			if (lastmouse_y > 123 && lastmouse_y < 149)
+-			{
+-				if (lastmouse_x > 56 && lastmouse_x < 142)
+-				{
+-					save_selected = true;
+-					done = true;
+-				}
+-				else if (lastmouse_x > 151 && lastmouse_x < 237)
+-				{
+-					save_selected = false;
+-					done = true;
+-				}
+-			}
+-			mousedown = false;
+-		}
++		if (newmouse)
++			done = dialog_click(&save_selected);
+ 		else if (newkey)
+ 		{
+ 			switch (lastkey_scan)
+@@ -2491,6 +2475,7 @@
+ 	JE_clearKeyboard();
+ 	JE_wipeKey();
+ 	wait_noinput(true, true, true);
++	newmouse = false;
+ 
+ 	JE_barShade(VGAScreen, 65, 55, 255, 155);
+ 
+@@ -2515,12 +2500,12 @@
+ 			int temp_x, temp_c;
+ 
+ 			temp_x = 54 + 45 - (JE_textWidth(miscText[9], FONT_SHAPES) / 2);
+-			temp_c = quit_selected ? col - 12 : -5;
++			temp_c = quit_selected ? dialog_brightness(col) : -5;
+ 
+ 			JE_outTextAdjust(VGAScreen, temp_x, 128, miscText[9], 15, temp_c, FONT_SHAPES, true);
+ 
+ 			temp_x = 149 + 45 - (JE_textWidth(miscText[10], FONT_SHAPES) / 2);
+-			temp_c = !quit_selected ? col - 12 : -5;
++			temp_c = !quit_selected ? dialog_brightness(col) : -5;
+ 
+ 			JE_outTextAdjust(VGAScreen, temp_x, 128, miscText[10], 15, temp_c, FONT_SHAPES, true);
+ 
+@@ -2540,25 +2525,12 @@
+ 			push_joysticks_as_keyboard();
+ 			service_SDL_events(false);
+ 
+-		} while (!newkey && !mousedown);
++			if (!mouseInactive)
++				dialog_hit(mouse_x, mouse_y, &quit_selected);
++		} while (!newkey && !newmouse);
+ 
+-		if (mousedown)
+-		{
+-			if (lastmouse_y > 123 && lastmouse_y < 149)
+-			{
+-				if (lastmouse_x > 56 && lastmouse_x < 142)
+-				{
+-					quit_selected = true;
+-					done = true;
+-				}
+-				else if (lastmouse_x > 151 && lastmouse_x < 237)
+-				{
+-					quit_selected = false;
+-					done = true;
+-				}
+-			}
+-			mousedown = false;
+-		}
++		if (newmouse)
++			done = dialog_click(&quit_selected);
+ 		else if (newkey)
+ 		{
+ 			switch (lastkey_scan)

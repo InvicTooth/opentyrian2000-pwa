@@ -1,0 +1,28 @@
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { defineConfig } from "vite";
+import { VitePWA } from "vite-plugin-pwa";
+
+export default defineConfig({
+	plugins: [
+		svelte(),
+		VitePWA({
+			workbox: {
+				maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
+				globPatterns: ["**/*.{js,css,html,wasm,data,woff2,png,txt,svg}"],
+			},
+			manifest: {
+				name: "OpenTyrian 2000",
+				short_name: "Tyrian",
+				lang: "ko",
+				display: "standalone",
+				theme_color: "#000000",
+				background_color: "#000000",
+				icons: [192, 512].map((n) => ({
+					src: `/icon-${n}.png`,
+					sizes: `${n}x${n}`,
+					type: "image/png",
+				})),
+			},
+		}),
+	],
+});

@@ -1,0 +1,15 @@
+{
+	"files": {
+		"includes": [
+			"**",
+			"!!dist",
+			"!!local",
+			"!!public/engine",
+			"!!opentyrian2000"
+		]
+	},
+	"html": {
+		"experimentalFullSupportEnabled": true,
+		"formatter": { "enabled": true }
+	}
+}
