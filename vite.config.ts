@@ -3,10 +3,21 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
+	build: {
+		rollupOptions: {
+			input: ["index.html", "gallery.html", "src/gallery/frame.html"],
+		},
+	},
 	plugins: [
 		svelte({ configFile: false }),
 		VitePWA({
 			workbox: {
+				navigateFallbackDenylist: [/^\/gallery(?:\.html)?(?:\?|$)/],
+				ignoreURLParametersMatching: [
+					/^(scene|size|portrait|safe|fit|lang)$/,
+					/^utm_/,
+					/^fbclid$/,
+				],
 				maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
 				globPatterns: ["**/*.{js,css,html,wasm,data,woff2,png,txt,svg}"],
 			},

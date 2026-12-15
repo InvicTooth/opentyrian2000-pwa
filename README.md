@@ -13,6 +13,10 @@ This repository contains code only. Bring your own Tyrian 2000 game files and la
 5. Run `mise run extract` to generate English JSON locally. To enable Korean game text, supply matching JSON in `locales/ko`. Without a game language pack, the engine uses native English.
 6. Run `mise run check` to validate and build, then `mise exec -- bun run preview` to serve the PWA locally. Output goes to `dist`.
 
+## Mobile UI gallery
+
+Start `bun run dev` and open `/gallery.html` on the development server. Run `bun tools/gallery.ts "<Chrome for Testing executable>" http://127.0.0.1:5173` with the server's port to generate or refresh the game scenes in `local/gallery/`. The comparison grid renders the actual touch controls over fixed game frames. Switch between flight, combat settings, the game menu and the title screen, or select a resolution to inspect it. Safe areas are simulated in CSS pixels.
+
 ## Distribution
 
 The web port is licensed under [GPL-2.0-or-later](LICENSE). See the engine's COPYING file and the notices in individual sources. The build applies `web/game_menu.patch` to a temporary copy of the original menu.
