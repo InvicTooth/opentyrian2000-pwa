@@ -13,3 +13,4 @@ locales/*
 locales/*/*
 !locales/*/app.json
 .env*
+.cloudflare/

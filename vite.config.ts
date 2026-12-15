@@ -4,7 +4,7 @@ import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
 	plugins: [
-		svelte(),
+		svelte({ configFile: false }),
 		VitePWA({
 			workbox: {
 				maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,

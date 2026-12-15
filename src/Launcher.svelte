@@ -173,7 +173,7 @@ function key(event: KeyboardEvent) {
 						<p><PixelText text={ui.data} /></p>
 					</section>
 					<a href="/fonts/D2Koding-OFL.txt" target="_blank" rel="noreferrer"
-						><PixelText text={ui.font + " · D2Koding · SIL OFL 1.1"} /></a
+						><PixelText text={`${ui.font} · D2Koding · SIL OFL 1.1`} /></a
 					>
 				{/if}
 			</div>
@@ -320,6 +320,7 @@ h2 {
 }
 a {
 	display: inline-block;
+	align-self: flex-start;
 	color: #90ffca;
 	margin-right: 0.5em;
 	text-decoration: none;

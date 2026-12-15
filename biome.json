@@ -3,6 +3,7 @@
 		"includes": [
 			"**",
 			"!!dist",
+			"!!.cloudflare",
 			"!!local",
 			"!!public/engine",
 			"!!opentyrian2000"

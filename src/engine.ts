@@ -11,12 +11,25 @@ export async function boot(
 	textLayer: HTMLCanvasElement,
 	locale: Locale,
 ): Promise<Engine> {
-	const url = "/engine/game.js";
+	// Keep Vite's dev server from rewriting this prebuilt public file with ?import.
+	const url = new URL("/engine/game.js", document.baseURI).href;
 	const { default: create } = await import(/* @vite-ignore */ url);
 	const engine: Engine = await create({
 		menu: await createMenu(textLayer, locale),
 		canvas,
 		locateFile: (name: string) => `/engine/${name}`,
+		printErr(message: string) {
+			// On first launch the engine uses defaults until it creates these files.
+			if (
+				/^warning: failed to open '(tyrian\.sav|(?:open)?tyrian\.cfg)': No such file or directory$/.test(
+					message,
+				)
+			) {
+				console.debug(message);
+			} else {
+				console.error(message);
+			}
+		},
 		onExit(status: number) {
 			if (status === 0)
 				engine.FS.syncfs(false, (error) => {

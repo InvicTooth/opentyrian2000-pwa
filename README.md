@@ -19,4 +19,6 @@ The web port is licensed under [GPL-2.0-or-later](LICENSE). See the engine's COP
 
 Before distributing a build, publish the matching source, including any changes to the engine or build scripts. Set `VITE_SOURCE_REVISION` to that public commit SHA when building so the launcher links to the exact revision. Keep that revision available for as long as the binaries are offered.
 
+For Cloudflare Workers, use Node.js 22.18+ with the project's `cf` CLI. Select the intended account with `CLOUDFLARE_ACCOUNT_ID` and verify it with `cf auth whoami`. From a clean, published checkout, run `VITE_SOURCE_REVISION=$(git rev-parse HEAD) bun run build`, then `cf deploy dist --dry-run` and `cf deploy dist`. Only the contents of `dist` are served by the `tyrian2000` Worker.
+
 Game data, extracted text, translations, artwork and fonts have separate rights. Check permissions before redistributing those materials.
