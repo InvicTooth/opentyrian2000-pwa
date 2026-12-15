@@ -48,15 +48,20 @@ button:active {
 
 @media (pointer: coarse), (max-width: 700px) {
 	.screen:not([hidden]) {
-		--side: clamp(132px, 21vw, 202px);
 		--gutter: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
 		--deck: min(43vw, 210px);
 		--bottom: max(12px, env(safe-area-inset-bottom));
-		--rail: calc(var(--side) + var(--gutter) * 2);
 		--deck-bottom: calc(var(--bottom) + clamp(4px, 7dvh, 66px));
 		background: #050609;
 	}
 	@media (min-aspect-ratio: 4 / 3) {
+		.screen:not([hidden]) {
+			/* Reserve the safe inset only at the outer edge of each controller. */
+			--gap: calc(var(--gutter) + 8px);
+			--room: calc(50vw - 100dvh * 2 / 3 - var(--gap));
+			--side: clamp(122px, var(--room), min(16vw, 160px));
+			--rail: calc(var(--side) + var(--gap));
+		}
 		.display {
 			width: min(133.33dvh, calc(100vw - var(--rail) * 2));
 		}
