@@ -175,7 +175,8 @@ export async function createMenu(canvas: HTMLCanvasElement, locale: Locale) {
 			target: number,
 			literal?: string,
 		) {
-			const translated = literal ?? translate(text, font === 2 && y === 187);
+			const translated =
+				literal ?? translate(text, font === 2 && (y === 187 || y === 147));
 
 			if (!translated) return 0;
 			const image = raster(translated, font);

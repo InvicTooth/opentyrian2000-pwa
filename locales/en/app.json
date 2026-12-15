@@ -28,8 +28,18 @@
 			"Hover over a menu item to select it. Left-click to open it or right-click to go back. Touch screens have on-screen controls."
 		],
 		[
+			"Touch controls",
+			"Move with the left stick. Tap / to switch rear fire modes. Tap a lock to keep firing after you lift your finger."
+		],
+		[
 			"Pause",
 			"Switching tabs or apps pauses the game and audio. Both resume when you return."
 		]
-	]
+	],
+	"move": "Move",
+	"rear": "Switch rear weapon mode",
+	"both": "Fire both sidekicks",
+	"fireLock": "Lock main fire",
+	"bothLock": "Lock both sidekicks",
+	"combat": "Combat menu"
 }

@@ -1,38 +1,28 @@
 <script lang="ts">
 import { tick } from "svelte";
 import { on } from "svelte/events";
-import { boot, controls } from "./engine";
+import { boot } from "./engine";
 import Launcher from "./Launcher.svelte";
-
 import { initialLocale, type Locale, languages, selectLocale } from "./locale";
+import Pad from "./Pad.svelte";
 
 let locale = $state<Locale>(initialLocale());
 let ui = $derived(languages[locale]);
 $effect(() => selectLocale(locale));
-let canvas: HTMLCanvasElement;
+let canvas = $state<HTMLCanvasElement>();
 let textLayer: HTMLCanvasElement;
 let error = $state("");
 
 let busy = $state(false);
 let ci = $state.raw<Awaited<ReturnType<typeof boot>>>();
-let pad: ReturnType<typeof controls> | undefined;
+let pad = $state<Pad>();
 let paused = false;
-const buttons = $derived([
-	["ArrowUp", "↑"],
-	["ArrowLeft", "←"],
-	["ArrowDown", "↓"],
-	["ArrowRight", "→"],
-	["Escape", ui.back],
-	["Enter", ui.ok],
-	["ControlLeft", "Ctrl"],
-	["Space", ui.fire],
-]);
 async function launch() {
+	if (!canvas || !pad) return;
 	busy = true;
 	error = "";
 	try {
-		ci = await boot(canvas, textLayer, locale);
-		pad = controls(canvas);
+		ci = await boot(canvas, textLayer, locale, pad);
 		await tick();
 		syncActivity();
 	} catch (e) {
@@ -52,7 +42,7 @@ function pause() {
 function syncActivity() {
 	if (!ci) return;
 	if (document.hidden || !document.hasFocus()) return pause();
-	canvas.focus();
+	canvas?.focus();
 	if (paused) ci._set_paused(0);
 	paused = false;
 }
@@ -67,9 +57,6 @@ function down(e: KeyboardEvent) {
 		return;
 	}
 	if (e.target === canvas) pad?.track(e.code);
-}
-function up(e: PointerEvent) {
-	pad?.release(e.pointerId);
 }
 function wheel(node: HTMLElement) {
 	const unlock = on(document, "pointerlockchange", () => {
@@ -127,29 +114,7 @@ function wheel(node: HTMLElement) {
 			bind:this={textLayer}
 		></canvas>
 	</div>
-	{#if ci}
-		<div class="pad">
-			{#each buttons as [code, label]}
-				<button
-					type="button"
-					onpointerdown={(e) => {
-						e.preventDefault();
-						e.currentTarget.setPointerCapture(e.pointerId);
-						pad?.press(e.pointerId, code);
-					}}
-					onpointerup={up}
-					onpointercancel={up}
-					onlostpointercapture={up}
-					onclick={(e) => {
-						if (e.detail === 0) {
-							pad?.press(code, code);
-							pad?.release(code);
-						}
-					}}
-				>
-					{label}
-				</button>
-			{/each}
-		</div>
+	{#if canvas}
+		<Pad bind:this={pad} {canvas} {ui} />
 	{/if}
 </div>
