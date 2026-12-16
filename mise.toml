@@ -2,6 +2,21 @@
 bun = "latest"
 biome = "latest"
 
+[tasks.install]
+description = "install dependencies"
+run = "bun install"
+alias = "i"
+
+[tasks.update]
+description = "update all"
+run = [
+  "bun update --recursive --latest",
+  "biome migrate --write > /dev/null",
+  "bun prune",
+]
+alias = "u"
+
+
 [tasks.check]
 run = """
 biome check --write
