@@ -13,4 +13,5 @@ locales/*
 locales/*/*
 !locales/*/app.json
 .env*
+mise.local.toml
 .cloudflare/

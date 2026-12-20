@@ -4,19 +4,20 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "mise run prepare && vite",
-		"build": "mise run prepare && vite build",
+		"dev": "vite",
+		"build": "vite build",
 		"preview": "vite preview",
-		"check": "mise run check"
+		"check": "svelte-check --tsconfig ./tsconfig.json"
 	},
 	"dependencies": {
-		"svelte": "^5.61.1"
+		"@sveltejs/ts-content-mapper": "^0.2.1",
+		"svelte": "^5.62.0"
 	},
 	"devDependencies": {
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@types/node": "^26.6.12",
-		"cf": "1.1.0",
-		"playwright-core": "^1.66.0",
+		"cf": "1.2.0",
+		"playwright-core": "^1.66.1",
 		"svelte-check": "^4.8.1",
 		"vite": "^8.4.4",
 		"vite-plugin-pwa": "^2.0.0"

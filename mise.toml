@@ -17,13 +17,27 @@ run = [
 alias = "u"
 
 
+[tasks.dev]
+depends = ["prepare"]
+run = "bun run dev"
+
 [tasks.check]
-run = """
-biome check --write
-bun tools/extract.ts --check
-bunx svelte-check --tsconfig ./tsconfig.json
-bun run build
-"""
+depends = ["prepare"]
+run = [
+  "biome check --write",
+  "bun tools/extract.ts --check",
+  "bun run check"
+]
+
+[tasks.build]
+description = "Build the game and gallery into dist"
+depends = ["prepare"]
+run = "bun run build"
+
+[tasks.deploy]
+description = "Build and deploy to the tyrian2000 Cloudflare Worker"
+depends = ["build"]
+run = "bun run cf deploy dist"
 
 [tasks.wasm]
 sources = ["web/*", "opentyrian2000/src/*.[ch]", "opentyrian2000/data/*", "mise.toml"]
