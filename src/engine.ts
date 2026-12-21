@@ -1,4 +1,4 @@
-import type { Locale } from "./locale";
+import type { Locale } from "./languages";
 import { createMenu } from "./menu";
 import type Pad from "./Pad.svelte";
 

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { locales } from "./locales";
 
 const read = (file: string) => readFileSync(`opentyrian2000/data/${file}`);
 const checking = process.argv.includes("--check");
-const hasKoreanPack = existsSync("locales/ko/interface.json");
+const translations = locales.filter((locale) => locale !== "en");
 const json = (locale: string, name: string) =>
 	JSON.parse(readFileSync(`locales/${locale}/${name}.json`, "utf8"));
 function compare(src: unknown, dst: unknown, path: string) {
@@ -34,14 +35,19 @@ function save(name: string, data: unknown) {
 			data,
 			`Source changed; regenerate ${name}.json`,
 		);
-		if (hasKoreanPack) compare(data, json("ko", name), name);
+		for (const locale of translations) {
+			if (existsSync(`locales/${locale}/${name}.json`))
+				compare(data, json(locale, name), name);
+		}
 	} else
 		writeFileSync(
 			`locales/en/${name}.json`,
 			`${JSON.stringify(data, null, "\t")}\n`,
 		);
 }
-if (checking) compare(json("en", "app"), json("ko", "app"), "app");
+if (checking)
+	for (const locale of translations)
+		compare(json("en", "app"), json(locale, "app"), "app");
 // helptext.c: one encrypted Pascal string per record. Characters are CP437.
 const high =
 	"ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ";

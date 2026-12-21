@@ -1,6 +1,6 @@
 <script lang="ts">
 import { tick } from "svelte";
-import { type Locale, languages } from "./locale";
+import { type Locale, languages, locales, selectLocale } from "./languages";
 import PixelText from "./PixelText.svelte";
 
 let {
@@ -17,13 +17,36 @@ let {
 const repository = "https://github.com/InvicTooth/opentyrian2000-pwa";
 const revision = import.meta.env.VITE_SOURCE_REVISION;
 const source = revision ? `${repository}/tree/${revision}` : repository;
-const locales = Object.keys(languages) as Locale[];
 let ui = $derived(languages[locale]);
 type Page = "home" | "language" | "changes" | "license";
 let page = $state<Page>("home");
 let selected = $state(0);
 let panel: HTMLElement;
 const options = ["start", "language", "changes", "license"] as const;
+
+let audio: HTMLAudioElement;
+let audible = $state(false);
+let muted = false;
+
+function playMusic() {
+	if (busy || muted || document.hidden || !document.hasFocus() || !audio.paused)
+		return;
+	// Browsers can require a user gesture before the first play.
+	void audio.play().catch(() => {});
+}
+
+function toggleMusic() {
+	muted = !audio.paused;
+	if (muted) audio.pause();
+	else playMusic();
+}
+
+$effect(() => {
+	const track = audio;
+	if (busy) audio.pause();
+	else playMusic();
+	return () => track.pause();
+});
 
 function drawEdition(canvas: HTMLCanvasElement) {
 	const logo = new Image();
@@ -44,12 +67,14 @@ async function open(next: Page) {
 				: 0;
 	await tick();
 	window.scrollTo(0, 0);
-	panel
-		.querySelector<HTMLElement>(".active, .back")
-		?.focus({ preventScroll: true });
+	const active = panel.querySelector<HTMLElement>(".active, .back");
+	active?.focus({ preventScroll: true });
+	if (next === "language") active?.scrollIntoView({ block: "nearest" });
 }
 function key(event: KeyboardEvent) {
 	if (
+		(event.target instanceof HTMLButtonElement &&
+			!panel.contains(event.target)) ||
 		busy ||
 		event.altKey ||
 		event.metaKey ||
@@ -57,6 +82,7 @@ function key(event: KeyboardEvent) {
 		event.isComposing
 	)
 		return;
+	playMusic();
 	if (event.key === "Escape" && page !== "home") {
 		event.preventDefault();
 		open("home");
@@ -77,9 +103,28 @@ function key(event: KeyboardEvent) {
 }
 </script>
 
-<svelte:window onkeydown={key} />
+<svelte:window
+	onkeydown={key}
+	onfocus={playMusic}
+	onblur={() => audio.pause()}
+	onpagehide={() => audio.pause()}
+	onpageshow={playMusic}
+/>
+<svelte:document
+	onvisibilitychange={() => (document.hidden ? audio.pause() : playMusic())}
+/>
+<!-- biome-ignore lint/a11y/useMediaCaption: Instrumental background music with no dialogue or gameplay cues. -->
+<audio
+	bind:this={audio}
+	src="/title.ogg"
+	loop
+	onplaying={() => (audible = true)}
+	onpause={() => (audible = false)}
+></audio>
+
 <main
 	bind:this={panel}
+	onpointerup={playMusic}
 	oncontextmenu={(event) => {
 		if (page !== "home" && !(event.target instanceof HTMLAnchorElement)) {
 			event.preventDefault();
@@ -95,15 +140,17 @@ function key(event: KeyboardEvent) {
 				aria-label="Web Edition"
 				width="150"
 				height="18"
-				use:drawEdition
+				{@attach drawEdition}
 			></canvas>
-			<nav aria-label={page === "home" ? "Tyrian 2000" : ui.language}>
+			<nav
+				class={page === "language" ? "languages" : ""}
+				aria-label={page === "home" ? "Tyrian 2000" : ui.language}
+			>
 				{#if page === "home"}
 					{#each options as id, i}
 						<button
 							type="button"
-							class:active={selected === i}
-							class:primary={id === "start"}
+							class={{ active: selected === i, primary: id === "start" }}
 							disabled={busy}
 							onfocus={() => (selected = i)}
 							onpointermove={() => (selected = i)}
@@ -120,11 +167,14 @@ function key(event: KeyboardEvent) {
 					{#each [...locales, "back" as const] as id, i}
 						<button
 							type="button"
-							class:active={selected === i}
+							class={{ active: selected === i }}
 							onfocus={() => (selected = i)}
 							onpointermove={() => (selected = i)}
 							onclick={() => {
-								if (id !== "back") locale = id;
+								if (id !== "back") {
+									locale = id;
+									selectLocale(id);
+								}
 								open("home");
 							}}
 						>
@@ -192,6 +242,31 @@ function key(event: KeyboardEvent) {
 		</article>
 	{/if}
 </main>
+<button
+	class="music"
+	type="button"
+	aria-label={ui.music}
+	aria-pressed={audible}
+	onclick={toggleMusic}
+>
+	<svg
+		viewBox="0 0 16 16"
+		width="24"
+		height="24"
+		fill="currentColor"
+		aria-hidden="true"
+		shape-rendering="crispEdges"
+	>
+		<path d="M1 6h3V5h1V4h1V3h2v10H6v-1H5v-1H4v-1H1z" />
+		{#if audible}
+			<path
+				d="M10 6h1v1h1v2h-1v1h-1zM12 4h1v1h1v1h1v4h-1v1h-1v1h-1v-2h1V6h-1z"
+			/>
+		{:else}
+			<path d="M10 6h2v1h1V6h2v2h-1v1h1v2h-2v-1h-1v1h-2V9h1V8h-1z" />
+		{/if}
+	</svg>
+</button>
 
 <style>
 main {
@@ -263,6 +338,22 @@ nav button {
 	white-space: nowrap;
 	color: #df9f53;
 	touch-action: manipulation;
+}
+/* Keep the button as the tap target when focus redraws its pixel text. */
+nav button :global(canvas),
+nav button :global(span) {
+	pointer-events: none;
+}
+@media (aspect-ratio > 1 / 1) {
+	.languages {
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		justify-content: safe center;
+	}
+	.languages button {
+		flex: 0 0 25%;
+		min-height: 1.12em;
+	}
 }
 nav button.active {
 	color: #fff9c0;
@@ -392,5 +483,22 @@ a:hover {
 		font-size: max(17px, 3.6vw);
 		gap: 1.15em;
 	}
+}
+.music {
+	position: fixed;
+	right: max(6px, env(safe-area-inset-right));
+	bottom: max(6px, env(safe-area-inset-bottom));
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	background: #050507bf;
+	border: 0;
+	color: #c49a6d;
+	touch-action: manipulation;
+}
+.music[aria-pressed="true"],
+.music:hover {
+	color: #ffe2a0;
 }
 </style>

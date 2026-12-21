@@ -2,10 +2,12 @@
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright-core";
 
+import { locales } from "./locales";
+
 const browser = await chromium.launch({ executablePath: process.argv[2] });
 try {
 	await mkdir("local/gallery", { recursive: true });
-	for (const locale of ["ko", "en"]) {
+	for (const locale of locales) {
 		const page = await browser.newPage({
 			viewport: { width: 1100, height: 480 },
 			hasTouch: true,

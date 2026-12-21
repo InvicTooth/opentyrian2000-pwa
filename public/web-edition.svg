@@ -1,0 +1,35 @@
+<svg
+	xmlns="http://www.w3.org/2000/svg"
+	viewBox="0 0 350 42"
+	fill="none"
+	role="img"
+	aria-label="Web Edition"
+>
+	<defs>
+		<linearGradient id="gold" x2="0" y2="1">
+			<stop stop-color="#fff2be" />
+			<stop offset=".55" stop-color="#ffd48c" />
+			<stop offset="1" stop-color="#c5853e" />
+		</linearGradient>
+	</defs>
+	<g stroke="url(#gold)">
+		<path d="M0 21l37 .01M313 21l37 .01" stroke-width="1.5" />
+		<g stroke-width="2">
+			<circle cx="65" cy="21" r="15" />
+			<ellipse cx="65" cy="21" rx="7.5" ry="15" />
+			<path d="M50 21h30M53 13q12 4 24 0M53 29q12-4 24 0" />
+		</g>
+		<g
+			transform="translate(92 12) skewX(-12)"
+			stroke-width="3.4"
+			stroke-linejoin="bevel"
+		>
+			<path
+				d="M0 0l3 18h2l6-14h1l4 14h2l6-18 M45 1H32v16h13M32 9h11 M53 9h10q4 0 4-4t-4-4H53v16h10q5 0 5-4t-5-4"
+			/>
+			<path
+				d="M102 1H90v16h12M90 9h10 M111 1h6q8 0 8 8t-8 8h-6z M134 0v18 M142 1h16m-8 0v17 M166 0v18 M181 1h5q5 0 5 5v6q0 5-5 5h-5q-5 0-5-5V6q0-5 5-5z M201 18V1h1l12 16h1V0"
+			/>
+		</g>
+	</g>
+</svg>

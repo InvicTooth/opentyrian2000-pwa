@@ -2,6 +2,7 @@
 	"language": "Language",
 	"name": "English",
 	"start": "Start game",
+	"music": "Launcher music",
 	"loading": "Loading…",
 	"bootError": "Unable to load the game. Refresh the page to retry.",
 	"back": "Back",
@@ -21,7 +22,7 @@
 		],
 		[
 			"Language",
-			"Choose English or Korean for menus, help, equipment descriptions and data cubes."
+			"Choose a language for menus, help, equipment descriptions and data cubes."
 		],
 		[
 			"Controls",

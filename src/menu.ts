@@ -1,4 +1,5 @@
-import { gameText, hasKoreanPack, type Locale } from "./locale";
+import type { Locale } from "./languages";
+import { gameText, hasGamePack } from "./locale";
 
 const scale = 3;
 const width = 320 * scale;
@@ -84,7 +85,7 @@ function wrap(text: string, max: number) {
 }
 export async function createMenu(canvas: HTMLCanvasElement, locale: Locale) {
 	// Return zero to let SDL use its native English glyphs and formatting.
-	if (locale === "en" || !hasKoreanPack)
+	if (!hasGamePack(locale))
 		return {
 			label: () => 0,
 			cube: () => -1,

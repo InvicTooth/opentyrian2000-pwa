@@ -5,11 +5,16 @@ local/
 .DS_Store
 public/engine/
 
-# Keep local artwork, fonts and game-language packs out of the code repository.
+# Track the launcher assets and font license. Generate game artwork locally.
 public/*
+!public/ship.png
+!public/web-edition.svg
+!public/fonts/
+public/fonts/*
+!public/fonts/D2KodingLigatureNerdFontPropo-Bold.woff2
+!public/fonts/D2Koding-OFL.txt
 locales/*
-!locales/en/
-!locales/ko/
+!locales/*/
 locales/*/*
 !locales/*/app.json
 .env*

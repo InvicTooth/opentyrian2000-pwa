@@ -1,6 +1,6 @@
 <script lang="ts">
 import { onDestroy } from "svelte";
-import type { languages } from "./locale";
+import type { languages } from "./languages";
 import { sprite } from "./pad-art";
 
 let { canvas, ui }: { canvas: HTMLCanvasElement; ui: typeof languages.en } =
@@ -156,26 +156,26 @@ onDestroy(reset);
 			width="72"
 			height="72"
 			aria-hidden="true"
-			use:sprite={"base"}
+			{@attach (node) => sprite(node, "base")}
 		></canvas>
 		<canvas
 			class="knob"
 			width="32"
 			height="32"
 			aria-hidden="true"
-			use:sprite={"knob"}
+			{@attach (node) => sprite(node, "knob")}
 			style:left={`${((36 + x) * 100) / 72}%`}
 			style:top={`${((36 + y) * 100) / 72}%`}
 		></canvas>
 	</button>
 	<div class="cluster">
 		{#each actions as action (action + screen)}
-			{@const bit = action === "both" || action === "fire" ? shots[action] : 0}
-			{@const locked = Boolean(locks & bit)}
+			{const bit = $derived(
+				action === "both" || action === "fire" ? shots[action] : 0,
+			)}
+			{const locked = $derived(Boolean(locks & bit))}
 			<div
-				class="slot"
-				class:ok={action === "ok"}
-				class:wide={screen === "overlay"}
+				class={["slot", { ok: action === "ok", wide: screen === "overlay" }]}
 			>
 				<button
 					type="button"
@@ -183,7 +183,7 @@ onDestroy(reset);
 					aria-label={action === "back" && screen === "flight"
 						? ui.combat
 						: ui[action]}
-					class:pressed={pressed(action) || locked}
+					class={{ pressed: pressed(action) || locked }}
 					onpointerdown={(e) => {
 						if (e.button !== 0) return;
 						e.preventDefault();
@@ -204,7 +204,7 @@ onDestroy(reset);
 						aria-hidden="true"
 						width={action === "ok" || screen === "overlay" ? 80 : 40}
 						height={bit || action === "ok" ? 40 : 24}
-						use:sprite={action}
+						{@attach (node) => sprite(node, action)}
 					></canvas>
 				</button>
 				{#if bit}
@@ -235,7 +235,7 @@ onDestroy(reset);
 								width="20"
 								height="20"
 								aria-hidden="true"
-								use:sprite={locked ? "lock" : "unlock"}
+								{@attach (node) => sprite(node, locked ? "lock" : "unlock")}
 							></canvas>
 						{/key}
 					</button>

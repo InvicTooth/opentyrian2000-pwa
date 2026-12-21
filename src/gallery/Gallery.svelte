@@ -1,4 +1,5 @@
 <script lang="ts">
+import { initialLocale, languages, locales } from "../languages";
 import Viewport from "./Viewport.svelte";
 
 const sizes = [
@@ -28,7 +29,12 @@ let scene = $state(Object.hasOwn(scenes, initial) ? initial : "flight");
 let portrait = $state(params.has("portrait"));
 let safe = $state(params.get("safe") !== "0");
 let fit = $state(params.get("fit") !== "0");
-let lang = $state(params.get("lang") === "en" ? "en" : "ko");
+const requested = params.get("lang");
+let lang = $state(
+	requested && Object.hasOwn(languages, requested)
+		? requested
+		: initialLocale(),
+);
 let index = $state(
 	sizes.findIndex(([w, h]) => params.get("size") === `${w}x${h}`),
 );
@@ -41,7 +47,7 @@ $effect(() => {
 	if (portrait) url.searchParams.set("portrait", "1");
 	if (!safe) url.searchParams.set("safe", "0");
 	if (!fit) url.searchParams.set("fit", "0");
-	if (lang === "en") url.searchParams.set("lang", lang);
+	url.searchParams.set("lang", lang);
 	history.replaceState(null, "", url);
 });
 function choose(i: number) {
@@ -91,13 +97,14 @@ function choose(i: number) {
 			</button>
 		</div>
 		<select aria-label="언어" bind:value={lang}>
-			<option value="ko">한국어</option>
-			<option value="en">English</option>
+			{#each locales as id}
+				<option value={id}>{languages[id].name}</option>
+			{/each}
 		</select>
 		<label><input type="checkbox" bind:checked={safe}>안전 영역</label>
 		<label><input type="checkbox" bind:checked={fit}>화면 맞춤</label>
 	</section>
-	<div class="grid" class:portrait class:single={index !== -1}>
+	<div class={["grid", { portrait, single: index !== -1 }]}>
 		{#each index === -1 ? sizes : [sizes[index]] as [w, h, inset], i}
 			<Viewport
 				{scene}

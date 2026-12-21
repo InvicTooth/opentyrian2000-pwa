@@ -53,8 +53,11 @@ function draw(node: HTMLCanvasElement, word: string) {
 			{#if i > 0}
 				{" "}
 			{/if}{#key word}
-				<span class:menu
-					>{word}<canvas aria-hidden="true" use:draw={word}></canvas></span
+				<span class={{ menu }}
+					>{word}<canvas
+						aria-hidden="true"
+						{@attach (node) => draw(node, word)}
+					></canvas></span
 				>
 			{/key}
 		{/each}

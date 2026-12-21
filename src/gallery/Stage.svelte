@@ -1,25 +1,26 @@
 <script lang="ts">
 import { untrack } from "svelte";
-import en from "../../locales/en/app.json";
-import ko from "../../locales/ko/app.json";
+import { languages } from "../languages";
 import Pad from "../Pad.svelte";
 import "../style.css";
 
 const images = import.meta.glob<string>(
-	"../../local/gallery/{ko,en}-{flight,menu,overlay,title}.png",
+	"../../local/gallery/*-{flight,menu,overlay,title}.png",
 	{
 		eager: true,
 		import: "default",
 	},
 );
-let locale = $state("ko");
+let locale = $state("en");
 let scene = $state("");
 let canvas = $state<HTMLCanvasElement>();
 let pad = $state<Pad>();
 let missing = $state(false);
 function show(event: MessageEvent) {
 	if (event.source !== parent || event.origin !== window.origin) return;
+	if (!Object.hasOwn(languages, event.data.lang)) return;
 	locale = event.data.lang;
+	document.documentElement.lang = locale.replaceAll("_", "-");
 	scene = event.data.scene;
 	missing = false;
 }
@@ -60,7 +61,7 @@ $effect(() => {
 		{/if}
 	</div>
 	{#if canvas}
-		<Pad bind:this={pad} {canvas} ui={locale === "ko" ? ko : en} />
+		<Pad bind:this={pad} {canvas} ui={languages[locale]} />
 	{/if}
 </div>
 <style>

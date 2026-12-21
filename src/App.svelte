@@ -3,12 +3,14 @@ import { tick } from "svelte";
 import { on } from "svelte/events";
 import { boot } from "./engine";
 import Launcher from "./Launcher.svelte";
-import { initialLocale, type Locale, languages, selectLocale } from "./locale";
+import { initialLocale, type Locale, languages } from "./languages";
 import Pad from "./Pad.svelte";
 
 let locale = $state<Locale>(initialLocale());
 let ui = $derived(languages[locale]);
-$effect(() => selectLocale(locale));
+$effect(() => {
+	document.documentElement.lang = locale.replaceAll("_", "-");
+});
 let canvas = $state<HTMLCanvasElement>();
 let textLayer: HTMLCanvasElement;
 let error = $state("");
@@ -70,11 +72,9 @@ function wheel(node: HTMLElement) {
 		if (e.ctrlKey && e.cancelable) e.preventDefault();
 	}
 	node.addEventListener("wheel", prevent, { passive: false });
-	return {
-		destroy() {
-			unlock();
-			node.removeEventListener("wheel", prevent);
-		},
+	return () => {
+		unlock();
+		node.removeEventListener("wheel", prevent);
 	};
 }
 </script>
@@ -99,7 +99,7 @@ function wheel(node: HTMLElement) {
 	aria-label="OpenTyrian 2000"
 	class="screen"
 	hidden={!ci}
-	use:wheel
+	{@attach wheel}
 	oncontextmenu={(e) => e.preventDefault()}
 >
 	<div class="display">

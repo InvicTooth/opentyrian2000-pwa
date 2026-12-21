@@ -1,29 +1,18 @@
-import en from "../locales/en/app.json";
-import ko from "../locales/ko/app.json";
-export const languages = { ko, en };
-export type Locale = keyof typeof languages;
-const preference = "tyrian.locale";
-export function initialLocale(): Locale {
-	const saved = localStorage.getItem(preference);
-	return saved && Object.hasOwn(languages, saved)
-		? (saved as Locale)
-		: hasKoreanPack
-			? "ko"
-			: "en";
-}
-export function selectLocale(locale: Locale) {
-	document.documentElement.lang = locale;
-	localStorage.setItem(preference, locale);
-}
+import type { Locale } from "./languages";
 
 type Cube = { title: string; header: string; body: string };
 const files = import.meta.glob("../locales/*/*.json", {
 	eager: true,
 	import: "default",
 });
-export const hasKoreanPack = Boolean(files["../locales/ko/interface.json"]);
+export function hasGamePack(locale: Locale) {
+	return (
+		locale !== "en" && Boolean(files[`../locales/${locale}/interface.json`])
+	);
+}
 function catalog<T>(locale: Locale, file: string) {
-	return files[`../locales/${locale}/${file}.json`] as T;
+	return (files[`../locales/${locale}/${file}.json`] ??
+		files[`../locales/en/${file}.json`]) as T;
 }
 const normalize = (s: string) =>
 	s.replaceAll("~", "").trim().replace(/\s+/g, " ");
@@ -93,7 +82,8 @@ export function gameText(locale: Locale) {
 			const exact = lookup.get(key);
 			if (exact) return exact;
 			const page = key.match(/^Page (\d+) of (\d+)$/);
-			if (page) return `${lookup.get("Page")} ${page[1]} / ${page[2]}`;
+			if (page && lookup.has("Page"))
+				return `${lookup.get("Page")} ${page[1]} / ${page[2]}`;
 			const rank = key.match(/^#(\d+): (\d+)$/);
 			if (rank)
 				return lookup
