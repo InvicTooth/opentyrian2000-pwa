@@ -1,5 +1,7 @@
 # OpenTyrian2000 PWA
 
+[Play Tyrian 2000 in your browser](https://tyrian2000.voideir.workers.dev/)
+
 A Svelte launcher and WebAssembly build of [OpenTyrian2000](https://github.com/KScl/opentyrian2000). The port adds offline caching, browser saves, touch controls, automatic pause and a localized text layer. The engine is pinned as a Git submodule.
 
 This repository contains code only. Bring your own Tyrian 2000 game files and launcher artwork. The original text, game translations and compiled game are excluded.
